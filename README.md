@@ -1,4 +1,4 @@
-# Compasso Cognitivo — Workflow Completo, Artigo Científico e Código-Fonte (v4.2 PRO)
+﻿# Compasso Cognitivo — Workflow Completo, Artigo Científico e Código-Fonte (v4.2 PRO)
 
 **Título do Artigo:** Compasso Cognitivo: Ambiente Inteligente de Hiperfoco, Telemetria Multimodal na Borda e Mentoria Metacognitiva para Aprendizagem Autorregulada  
 **Autores:** José Albérico Rocha da Silva, Igor Alexandre da Silva Santos, Luis Eduardo Tavares Gomes da Silva e Cauã da Cunha Lira  
@@ -12,6 +12,7 @@
 
 | Artefato | Caminho no Repositório |
 |---|---|
+| **Pitch Oficial da Defesa (09/12 · 21 slides com links)** | [`Compasso_Cognitivo_Pitch_Defesa_09-12-2026_com_links.pptx`](Compasso_Cognitivo_Pitch_Defesa_09-12-2026_com_links.pptx) |
 | **Artigo Científico em PDF (13 págs., padrão SBC)** | [`Compasso_Cognitivo_Artigo_v4.2_PRO.pdf`](Compasso_Cognitivo_Artigo_v4.2_PRO.pdf) |
 | **Apresentação do Artigo (PowerPoint, 9 slides)** | [`Compasso_Cognitivo_Apresentacao_Artigo_v4.2_PRO.pptx`](Compasso_Cognitivo_Apresentacao_Artigo_v4.2_PRO.pptx) |
 | **Pitch Deck Interativo (HTML autocontido)** | [`apresentacao-pitch/apresentacao-compasso.html`](apresentacao-pitch/apresentacao-compasso.html) |
@@ -61,3 +62,4 @@ python app.py --open
 ```
 
 O painel abrirá em `http://127.0.0.1:8765` (e o Estúdio Web Alba em `http://127.0.0.1:8765/site.html`).
+
