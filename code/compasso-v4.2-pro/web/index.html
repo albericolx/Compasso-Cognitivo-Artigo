@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b2a29">
+<title>Compasso 4.2 Pro</title>
+<script>try{var _q=new URLSearchParams(location.search),_u=Boolean(localStorage.getItem('compasso.authUser')),_w=!_q.has('panel')&&(_q.has('startup')||(_u&&JSON.parse(localStorage.getItem('compasso.widgetOnStartup')??'true')));document.title=_q.has('panel')?'Compasso \u2022 Painel':(_w?'Compasso \u2022 Widget':'Compasso \u2022 Login');}catch(_){}</script>
+<link rel="icon" type="image/svg+xml" href="./brand.svg">
+<link rel="stylesheet" href="./fontes.css">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+<script defer src="mediapipe/holistic.js"></script>
+<script defer src="vendor/jspdf.umd.min.js"></script>
+<script defer src="report-pdf.js"></script>
+<script defer src="vision.js"></script>
+<script defer src="calibration-store.js"></script>
+<script defer src="presets.js"></script>
+<script defer src="app.js"></script>
+<script defer src="context.js"></script>
+<script defer src="profiles.js"></script>
+<script defer src="pedagogy.js"></script>
+<script defer src="voice-coach.js"></script>
+<script defer src="science-mentor.js"></script>
+<script defer src="pilot-feedback.js"></script>
+<script defer src="compasso-atmosphere.js"></script>
+</head>
+<body class="auth-active" data-scene="0">
+<div class="atmosphere" id="atm" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="sky-mist"></div>
+  <div class="sky-shade"></div>
+  <div class="ambient-light"></div>
+  <div class="ambient-grain"></div>
+</div>
+
+<!-- TELA DE LOGIN / ACESSO (ESTÉTICA ALBA ESTÚDIO DE BEM-ESTAR) -->
+<section id="authScreen" class="auth-screen" aria-label="Acesso ao Compasso">
+  <div class="auth-shell">
+    <div class="auth-topbar">
+      <div class="auth-topbar-brand">
+        <img src="./brand.svg" class="brand-logo-img" width="28" height="28" alt="Compasso">
+        <span class="auth-topbar-wordmark">compasso<span class="dot">.</span></span>
+        <span class="auth-topbar-sep" aria-hidden="true"></span>
+        <span class="auth-topbar-sub">Aprendizagem autorregulada · UFRPE</span>
+      </div>
+      <div class="auth-topbar-actions">
+        <button type="button" class="alba-pill" data-sessao="1" title="Pausa guiada de respiração (1 min)">◌ Respirar</button>
+        <button type="button" class="cena-pill" data-cena-btn title="Alternar cena de luz"><i></i><span data-cena-nome>Névoa verde</span></button>
+      </div>
+    </div>
+
+    <div class="auth-stage">
+      <div class="auth-showcase">
+        <p class="eyebrow"><i></i>APRENDIZAGEM AUTORREGULADA · UFRPE</p>
+        <h1 class="auth-hero-title">Estude no<br>seu <em>ritmo.</em></h1>
+        <p class="auth-hero-lead">Entenda como você estuda, identifique gatilhos de distração e melhore seu foco — 100% local.</p>
+
+        <div class="auth-orb-stage">
+          <div class="auth-orbit" aria-hidden="true"></div>
+          <div class="auth-ring-canvas" id="authRingCanvas" role="group" aria-label="Logotipo orbital 3D do Compasso — arraste para girar" tabindex="0"></div>
+          <div class="auth-ring-ctl">
+            <span class="auth-ring-meta">↔ Arraste</span>
+            <button type="button" id="authResetar" class="mini-icon-btn" title="Reiniciar rotação">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-header">
+          <div class="auth-logo-frame" aria-hidden="true">
+            <img src="./brand.svg" class="brand-logo-img" width="28" height="28" alt="">
+          </div>
+          <div class="auth-title-group">
+            <div class="auth-brand-row">
+              <b class="auth-brand-name">compasso<span class="dot">.</span></b>
+              <span class="version">4.2 PRO</span>
+            </div>
+            <small class="auth-tagline">Acesse seu estúdio local de atenção</small>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Entrar</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Criar perfil</button>
+        </div>
+
+        <div id="authSavedProfiles" class="auth-saved-profiles" hidden></div>
+
+        <form id="authForm" class="auth-form" autocomplete="on" novalidate>
+          <label id="authNameWrap" class="auth-field" hidden>
+            <span>Nome completo</span>
+            <input id="authName" type="text" maxlength="60" placeholder="Ex.: Igor Santos">
+          </label>
+          <label class="auth-field">
+            <span>E-mail ou usuário</span>
+            <input id="authEmail" type="text" maxlength="100" placeholder="voce@ufrpe.br" required>
+          </label>
+          <label class="auth-field">
+            <span>Senha</span>
+            <input id="authPassword" type="password" maxlength="80" placeholder="••••••••" required>
+          </label>
+          <div id="authPresetWrap" class="auth-auto-badge" hidden>
+            <b>Aprendizagem automática por IA</b>
+            <small>Você não precisa escolher Pomodoro nem modelos fixos — o Compasso aprende pelo seu uso real do PC.</small>
+          </div>
+          <div class="auth-options-row">
+            <label class="auth-remember"><input id="authRemember" type="checkbox" checked> <span>Manter conectado</span></label>
+            <button type="button" id="authDemoFill" class="auth-demo-btn">Preencher demo</button>
+          </div>
+          <p id="authError" class="auth-error" hidden></p>
+          <p id="authSuccess" class="auth-success" hidden></p>
+          <button type="submit" id="authSubmit" class="primary auth-submit">Entrar</button>
+          <div class="auth-divider"><span>ou</span></div>
+          <button type="button" id="authQuick" class="auth-quick-btn">Acesso rápido local</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APLICATIVO PRINCIPAL COMPASSO (ESTÉTICA ALBA) -->
+<main id="mainApp">
+  <!-- WIDGET RELÓGIO FLUTUANTE (ALBA SAGE + GOLD) -->
+  <section id="win7ClockGadget" class="win7-gadget" aria-label="Gadget de Relógio Compasso">
+    <div class="win7-gadget-wrap">
+      <div class="win7-side-controls">
+        <button type="button" id="gadgetExpand" class="win7-ctrl-btn" title="Voltar ao Compasso completo">↗</button>
+        <button type="button" id="gadgetHandsMode" class="win7-ctrl-btn" title="Alternar ponteiros: Hora local / Sessão">⇄</button>
+        <button type="button" id="gadgetBreathe" class="win7-ctrl-btn" title="Micropausa 4-4-4">◎</button>
+      </div>
+      <div class="win7-clock-shell" id="gadgetDialClick" title="Clique para alternar ponteiros entre Hora Local e Cronômetro">
+        <svg class="win7-clock-svg" viewBox="0 0 220 220" aria-hidden="true">
+          <defs>
+            <radialGradient id="w7DialGrad" cx="50%" cy="34%" r="66%">
+              <stop offset="0%" stop-color="#2a423e"/>
+              <stop offset="68%" stop-color="#162523"/>
+              <stop offset="100%" stop-color="#0d1716"/>
+            </radialGradient>
+            <linearGradient id="w7BezelOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#efd9b8" stop-opacity="0.65"/>
+              <stop offset="48%" stop-color="#2f4743"/>
+              <stop offset="100%" stop-color="#e2c196" stop-opacity="0.45"/>
+            </linearGradient>
+            <linearGradient id="w7BezelInner" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1e322f"/>
+              <stop offset="100%" stop-color="#354f4a"/>
+            </linearGradient>
+            <linearGradient id="w7GlassShine" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,244,228,0.22)"/>
+              <stop offset="55%" stop-color="rgba(255,244,228,0.05)"/>
+              <stop offset="100%" stop-color="rgba(255,244,228,0)"/>
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="107" fill="url(#w7BezelOuter)" stroke="#efd9b866" stroke-width="1.5"/>
+          <circle cx="110" cy="110" r="100" fill="url(#w7BezelInner)" stroke="#ffffff1a" stroke-width="1"/>
+          <circle cx="110" cy="110" r="95" fill="url(#w7DialGrad)"/>
+          <circle cx="110" cy="110" r="91" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+          <circle id="gadgetProgressArc" cx="110" cy="110" r="91" fill="none" stroke="#efd9b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="571.77" stroke-dashoffset="571.77" transform="rotate(-90 110 110)"/>
+          <g id="gadgetTicks" stroke="#d6cdbf" stroke-linecap="round"></g>
+          <text x="110" y="36" text-anchor="middle" class="w7-num">12</text>
+          <text x="188" y="115" text-anchor="middle" class="w7-num">3</text>
+          <text x="110" y="194" text-anchor="middle" class="w7-num">6</text>
+          <text x="32" y="115" text-anchor="middle" class="w7-num">9</text>
+          <image href="brand.svg" x="98" y="40" width="24" height="24"/>
+          <text x="110" y="73" text-anchor="middle" class="w7-brand">compasso<tspan fill="#efd9b8">.</tspan></text>
+          <text x="110" y="83" text-anchor="middle" id="gadgetModeLabel" class="w7-submode">HORA LOCAL</text>
+          <text x="110" y="150" text-anchor="middle" id="gadgetTimer" class="w7-digital">--:--</text>
+          <text x="110" y="162" text-anchor="middle" id="gadgetStatus" class="w7-status">IA ATIVA</text>
+          <g id="gadgetHourHand" transform="rotate(0 110 110)">
+            <line x1="110" y1="120" x2="110" y2="62" stroke="#000" stroke-width="6" stroke-linecap="round" opacity=".32"/>
+            <line x1="110" y1="120" x2="110" y2="62" stroke="#fbf4e8" stroke-width="4.2" stroke-linecap="round"/>
+            <line x1="110" y1="108" x2="110" y2="68" stroke="#efd9b8" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <g id="gadgetMinHand" transform="rotate(0 110 110)">
+            <line x1="110" y1="124" x2="110" y2="42" stroke="#000" stroke-width="4.5" stroke-linecap="round" opacity=".3"/>
+            <line x1="110" y1="124" x2="110" y2="42" stroke="#efd9b8" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g id="gadgetSecHand" transform="rotate(0 110 110)">
+            <line x1="110" y1="130" x2="110" y2="32" stroke="#e2c196" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="110" cy="123" r="2.6" fill="#efd9b8"/>
+          </g>
+          <circle cx="110" cy="110" r="6" fill="#223532" stroke="#efd9b8" stroke-width="1.5"/>
+          <circle cx="110" cy="110" r="2.5" fill="#fbf4e8"/>
+          <path d="M 30 85 A 86 78 0 0 1 190 85 A 92 62 0 0 0 30 85 Z" fill="url(#w7GlassShine)" pointer-events="none"/>
+        </svg>
+      </div>
+      <div class="win7-bottom-slot">
+        <div class="win7-ai-whisper" id="gadgetAiCard">
+          <div class="win7-ai-head"><span class="jarvis-live-dot"></span><b id="gadgetAiNow">Observação silenciosa</b></div>
+          <small id="gadgetAiTip">Acompanhando em segundo plano · passe o mouse</small>
+        </div>
+        <div class="win7-gadget-dock">
+          <button type="button" id="gadgetToggleRun" class="win7-dock-btn">Pausar</button>
+          <button type="button" id="gadgetFinish" class="win7-dock-btn" disabled>Salvar</button>
+          <button type="button" id="gadgetCancel" class="win7-dock-btn cancel-btn" disabled>Descartar</button>
+          <button type="button" id="gadgetRestoreBtn" class="primary win7-dock-btn" title="Abrir painel completo">Painel ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CABEÇALHO ALBA + NAVEGAÇÃO CÁPSULA DE VIDRO -->
+  <header>
+    <div class="st-shell">
+      <div class="st-header-row">
+        <div class="st-brand">
+          <img src="./brand.svg" class="brand-logo-img" width="30" height="30" alt="Compasso">
+          <div class="brand-copy">
+            <span class="brand-wordmark">compasso<span class="dot">.</span></span>
+            <small class="tagline">aprendizagem autorregulada · ufrpe</small>
+          </div>
+          <span class="st-badge">v4.2 PRO</span>
+          <button type="button" class="st-chip smart-pause-chip" id="smartPauseChip" title="Clique para alternar Modo Aula/Reunião (Smart Pause: adia avisos sem interromper)">
+            <span class="privacy-dot"></span><span id="smartPauseChipText">Alertas inteligentes</span>
+          </button>
+        </div>
+
+        <div class="st-header-actions">
+          <button type="button" class="alba-pill mentor-pill" id="mentorCoachBtn" title="Mentor Científico: evidências, micro-práticas guiadas e personas">✦ Mentor</button>
+          <button type="button" class="alba-pill voice-pill" id="voiceCoachBtn" title="Comando de voz e diálogo local com o Compasso">🎙 Voz</button>
+          <button type="button" class="alba-pill" data-sessao="1" title="Pausa de respiração guiada (1 min)">◌ Respirar</button>
+          <button type="button" id="widgetToggle" title="Modo Widget (Relógio compacto)"><span id="widgetToggleLabel">Relógio</span></button>
+          <button type="button" id="logoutBtn" class="user-pill-btn" title="Trocar perfil"><span id="userBadgeName" class="st-avatar">Perfil</span></button>
+          <details class="header-more-menu" id="headerMoreMenu">
+            <summary title="Mais controles de aparência e janela" aria-label="Mais opções">⋯</summary>
+            <div class="header-more-panel">
+              <button type="button" class="cena-pill" id="cena" title="Alternar cena de luz"><i></i><span id="cenaNome">Névoa verde</span></button>
+              <button type="button" id="breatheToggle" title="Micropausa respiratória 4-4-4">Respiração 4-4-4</button>
+              <button type="button" id="openTutorial" title="Guia rápido">Guia rápido</button>
+              <button type="button" id="pin" title="Fixar janela">Fixar janela</button>
+              <button type="button" id="web" title="Abrir painel em nova aba">Abrir no navegador ↗</button>
+              <button type="button" id="minimize" title="Minimizar para widget">— Minimizar</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="st-nav-row">
+        <nav aria-label="Fases da Aprendizagem Autorregulada">
+          <button class="selected" data-tab="focus">1. Estudo</button>
+          <button data-tab="report">2. Desempenho</button>
+          <button data-tab="insights">3. Melhoria</button>
+        </nav>
+        <div class="layout-switcher" role="group" aria-label="Visualização">
+          <button type="button" class="layout-btn active" data-layout-mode="split" title="Colunas lado a lado">Colunas</button>
+          <button type="button" class="layout-btn" data-layout-mode="hero" title="Cronômetro amplo">Amplo</button>
+          <button type="button" class="layout-btn" data-layout-mode="stack" title="Lista compacta">Lista</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="notice" role="status" hidden></div>
+  <div id="mentorBanner" class="mentor-banner" role="status" hidden>
+    <div class="mentor-banner__copy">
+      <div class="mentor-banner__head">
+        <strong id="mentorBannerTitle">Fadiga elevada detectada</strong>
+        <span id="mentorBannerCite" class="mentor-cite-pill">Albulescu et al. (2022)</span>
+      </div>
+      <p id="mentorBannerText"></p>
+    </div>
+    <div class="mentor-banner__actions">
+      <div class="banner-vote-group" role="group" aria-label="Acertamos nesta análise?">
+        <span class="banner-vote-label">Acertamos?</span>
+        <button type="button" id="mentorBannerHit" class="banner-vote-btn banner-vote-btn--hit" title="Sim, a análise acertou">✓ Acertou</button>
+        <button type="button" id="mentorBannerMiss" class="banner-vote-btn banner-vote-btn--miss" title="Não, falso positivo / não era isso">✕ Errou</button>
+      </div>
+      <button type="button" id="mentorBannerOpen" class="primary">Praticar agora →</button>
+      <button type="button" id="mentorBannerClose" aria-label="Fechar aviso">✕</button>
+    </div>
+  </div>
+  <div id="smartphoneAlertBanner" class="smartphone-alert" role="alert" hidden>
+    <span id="smartphoneAlertText">Anti-smartphone: olhar abaixo da tela (&gt;7s sem digitar). Retome o foco na tela.</span>
+    <div class="banner-vote-group" role="group" aria-label="Acertamos neste alerta?">
+      <span class="banner-vote-label">Acertamos?</span>
+      <button type="button" id="smartphoneAlertHit" class="banner-vote-btn banner-vote-btn--hit">✓ Sim</button>
+      <button type="button" id="smartphoneAlertMiss" class="banner-vote-btn banner-vote-btn--miss">✕ Não</button>
+      <button type="button" id="dismissSmartphoneAlert">OK</button>
+    </div>
+  </div>
+
+  <!-- ABA 1: ESTUDO (ENXUTA E CALMA) -->
+  <section id="focus" class="page">
+    <!-- FAIXA COMPACTA DE CENÁRIO + LOGOTIPO 3D -->
+    <article class="studio-strip studio-strip--slim st-card">
+      <div class="studio-strip__txt">
+        <p class="eyebrow"><i></i>ESTUDO AUTORREGULADO · 100% AUTOMÁTICO</p>
+        <h1>No seu <em>ritmo.</em></h1>
+        <div class="scenario-bar" role="group" aria-label="Cenário de estudo">
+          <button type="button" class="scenario-pill active" data-study-scenario="auto">Auto</button>
+          <button type="button" class="scenario-pill" data-study-scenario="programming">Programação</button>
+          <button type="button" class="scenario-pill" data-study-scenario="reading">Leitura</button>
+          <button type="button" class="scenario-pill" data-study-scenario="exercises">Exercícios</button>
+          <button type="button" class="scenario-pill" data-study-scenario="writing">Escrita / TCC</button>
+        </div>
+        <p id="studyScenarioDesc" class="scenario-desc-quiet">Detecta automaticamente sua atividade (código, leitura, escrita) · zero configuração.</p>
+      </div>
+
+      <div class="studio-strip__orb">
+        <div class="mini-orbit" aria-hidden="true"></div>
+        <div class="mini-ring-canvas" id="appRingCanvas" role="group" aria-label="Logotipo orbital 3D do Compasso — arraste para girar" tabindex="0"></div>
+        <div class="mini-ring-ctl">
+          <button type="button" class="ritual-chip-sm" data-sessao="1" title="Respiração guiada 1 min">◌ 1m</button>
+          <button type="button" class="ritual-chip-sm" data-sessao="3" title="Respiro 3 min">☀ 3m</button>
+          <button type="button" id="appResetar" class="mini-icon-btn" title="Reiniciar rotação">↺</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- FAIXA DE ACESSO DIRETO (1 CLIQUE · ZERO MENU ESCONDIDO) -->
+    <article class="quick-hub st-card" aria-label="Acesso rápido ao Mentor Científico e autonomia">
+      <div class="quick-hub__status">
+        <span class="quick-pill quick-pill--ctx" id="liveContextBadge" title="Classificação automática do contexto da aba/janela atual">Contexto: Aguardando</span>
+        <span class="quick-pill quick-pill--autonomy" id="autonomyChip" title="Autonomia Cognitiva (Scaffolding Fading): conforme seus hábitos melhoram, o Compasso reduz avisos automaticamente">Autonomia · Guia Ativo</span>
+      </div>
+      <div class="quick-hub__actions" role="group" aria-label="Micro-práticas científicas em 1 clique">
+        <button type="button" class="quick-action-btn" data-quick-proto="fatigue" title="Pausa Restauradora 20-20-20 + respiração (Albulescu et al., 2022)">⏱ Pausa 60s</button>
+        <button type="button" class="quick-action-btn" data-quick-proto="fragmentation" title="Estacionamento de Pensamentos + 1 Meta (Leroy, 2009)">📌 Estacionar</button>
+        <button type="button" class="quick-action-btn" data-quick-proto="stuck" title="Protocolo 1 Hipótese em 5 min (Sweller, 1988)">💡 1 Hipótese</button>
+        <button type="button" class="quick-action-btn" data-quick-proto="recall" title="Check-in de Recuperação Ativa 45s (Roediger & Karpicke, 2006)">🧠 Recuperar</button>
+        <button type="button" class="quick-action-btn quick-action-btn--accent" id="openPersonasQuick" title="Simular cenários reais com 1 clique (teste / apresentação)">🎭 Personas</button>
+      </div>
+    </article>
+
+    <div class="focus-col-left">
+      <article class="timer-card st-card">
+        <div class="timer-row bg-status-row">
+          <div class="bg-status-main">
+            <strong id="autoStatusHeadline">Monitorando em segundo plano</strong>
+            <small class="tiny muted" id="goalLabel">Ciclo ~34 min</small>
+          </div>
+          <span class="badge" id="status">Ativo</span>
+        </div>
+        <div class="actions st-actions">
+          <button class="primary" id="start">Iniciar</button>
+          <button id="pause" disabled>Pausar</button>
+          <button id="finish" disabled>Concluir</button>
+          <button id="cancelSession" class="cancel-btn" disabled>Cancelar</button>
+        </div>
+        <div class="progress"><i id="progress"></i></div>
+        <div class="timer-meta-row">
+          <label class="camera-auto"><input id="aiAutopilot" type="checkbox" checked> Auto-Piloto IA</label>
+          <label class="camera-auto"><input id="cameraAuto" type="checkbox" checked> Câmera automática</label>
+          <label class="camera-auto" title="Silencia e adia avisos do Mentor durante aulas ao vivo, reuniões ou apresentações"><input id="smartPauseManual" type="checkbox"> Modo Aula / Reunião</label>
+        </div>
+        <div id="postSessionReflectBar" class="post-reflect-bar" hidden>
+          <div class="post-reflect-head">
+            <b>Autorreflexão rápida (1 linha)</b>
+            <button type="button" id="closePostReflect" class="mini-close-btn" aria-label="Fechar">✕</button>
+          </div>
+          <div class="post-reflect-row">
+            <input id="postReflectInput" type="text" maxlength="240" placeholder="O que você consolidou ou onde travou neste bloco?">
+            <button type="button" id="savePostReflect" class="primary compact">Salvar</button>
+          </div>
+        </div>
+        <details class="manual-override-details">
+          <summary>Atividade &amp; duração manual</summary>
+          <div class="manual-timer-peek tiny muted">Sessão: <b id="timer">00:00:00</b></div>
+          <div class="project-row" style="margin-top:8px">
+            <label class="project"><span class="sr">Atividade</span><select id="project"><option>Uso Contínuo (IA · Automático)</option></select></label>
+            <button id="addProject">+ Atividade</button>
+            <label><span class="sr">Duração</span>
+              <select id="goal">
+                <option value="continuous" selected>Automático (Contínuo)</option>
+                <option value="25">25 min</option>
+                <option value="50">50 min</option>
+                <option value="60">60 min</option>
+                <option value="90">90 min</option>
+                <option value="120">2 h</option>
+                <option value="240">4 h</option>
+                <option value="1440">24 h</option>
+                <option value="custom">Outro</option>
+              </select>
+            </label>
+          </div>
+          <label id="customGoalField" class="custom-time" hidden>Minutos <input id="customGoal" type="number" min="1" max="1440" step="1" value="35"></label>
+          <details class="preset-evidence">
+            <summary id="presetSummary">Referência opcional</summary>
+            <p id="presetMethod"></p>
+            <p id="presetEvidence"></p>
+            <a id="presetSource" target="_blank" rel="noopener"></a>
+          </details>
+        </details>
+      </article>
+
+      <!-- COPILOTO IA RESUMIDO (1 LINHA + 3 NÚMEROS + DETALHES RECOLHIDOS) -->
+      <article class="cognitive-twin-card cognitive-twin-card--slim st-card" id="cognitiveTwinCard">
+        <div class="section-heading">
+          <div class="jarvis-inline-head">
+            <span class="jarvis-live-dot"></span>
+            <b id="jarvisGreetingTitle">Copiloto IA</b>
+          </div>
+          <span class="badge" id="twinConfidenceBadge">Aprendendo</span>
+        </div>
+        <div id="jarvisNowLine" class="jarvis-now-quiet">Aguardando leitura da janela ativa…</div>
+        <div class="twin-mini-strip">
+          <div class="twin-mini-cell">
+            <small>Ciclo</small>
+            <strong id="twinRealCycle">—</strong>
+          </div>
+          <div class="twin-mini-cell">
+            <small>Padrão</small>
+            <strong id="twinTriggerPattern">—</strong>
+          </div>
+          <div class="twin-mini-cell">
+            <small>Atenção</small>
+            <strong id="twinPredictionRisk">—</strong>
+            <div class="progress kpi-bar"><i id="twinPredictionBar" style="width:0%"></i></div>
+          </div>
+        </div>
+        <div id="tabBlockPrompt" class="tab-block-prompt" role="region" aria-label="Sugestão de bloqueio de aba" hidden>
+          <div class="tab-block-head"><b>Bloquear aba distrativa?</b><span id="tabBlockDomainPill" class="tab-block-domain">youtube.com</span></div>
+          <p id="tabBlockPromptText">Esta aba está quebrando seu ritmo. Bloquear durante o bloco?</p>
+          <div class="tab-block-actions">
+            <button type="button" id="tabBlockConfirm" class="primary compact">Bloquear</button>
+            <button type="button" id="tabBlockSnooze" class="compact">Agora não</button>
+            <button type="button" id="tabBlockIgnore" class="compact">Ignorar site</button>
+            <button type="button" id="tabBlockExtBtn" class="compact" hidden>Extensão</button>
+          </div>
+        </div>
+        <details class="quiet-details">
+          <summary>Detalhes do copiloto &amp; histórico</summary>
+          <div class="quiet-details-body">
+            <span id="jarvisSensorsTag" class="tiny muted">Janelas · Teclado · Câmera local</span>
+            <p id="jarvisDailyNarrative" class="tiny muted">Observando seus primeiros minutos em segundo plano.</p>
+            <div class="twin-sub-meta tiny muted">
+              <span id="twinRealCycleSub">Calibrando</span> · <span id="twinTriggerSub">Apps e pausas</span> · <span id="twinPredictionSub">Calculando</span>
+            </div>
+            <div id="twinMemoryChips" class="twin-memory-chips" aria-label="Padrões aprendidos pela IA">
+              <span class="twin-chip">Anti-celular: ativo</span>
+              <span class="twin-chip">Expressão: aguardando</span>
+            </div>
+            <div class="twin-lesson-quiet">
+              <span class="twin-lesson-tag" id="twinLessonTag">OBSERVANDO</span>
+              <b id="twinConceptTitle">Aprendendo sua rotina</b>
+              <p id="twinLessonText" class="tiny muted">Sugestões aparecem conforme o uso real.</p>
+              <span id="twinHabitEvidence" class="tiny muted"></span>
+            </div>
+            <ol id="jarvisFeed" class="jarvis-feed" aria-label="Atividade recente da IA"></ol>
+          </div>
+        </details>
+      </article>
+
+      <article class="context-options st-card">
+        <details id="contextDetails">
+          <summary>
+            <div class="summary-top"><b>Preferências &amp; bloqueio</b><span class="summary-hint">Ajustar ›</span></div>
+            <div class="active-pills" id="activeFeaturePills" hidden>
+              <span class="pill-on" id="pillSmartphone">Anti-celular</span>
+              <span class="pill-on" id="pillCamera">Câmera</span>
+              <span class="pill-off" id="pillPrivacy" hidden>Somente pontos</span>
+              <span class="pill-on" id="pillTips">Dicas</span>
+              <span class="pill-off" id="pillGuard">Bloqueio</span>
+              <span class="pill-on" id="pillSingleWin" hidden>Janela única</span>
+              <span class="pill-on" id="pillCapture" hidden>Capturas</span>
+              <span class="pill-on" id="pillAi" hidden>Local</span>
+            </div>
+          </summary>
+          <div class="option-content">
+            <div class="essential-options">
+              <label class="option-toggle option-card"><input id="smartphoneAlertEnabled" type="checkbox" checked><span><b>Alerta anti-celular</b><small>Avisa ao olhar para baixo (&gt;7s) sem digitar.</small></span></label>
+              <label class="option-toggle option-card"><input id="meshOnlyEnabled" type="checkbox"><span><b>Privacidade (somente pontos)</b><small>Oculta a webcam e mostra apenas os pontos.</small></span></label>
+              <label class="option-toggle option-card"><input id="partnerTipsToastEnabled" type="checkbox" checked><span><b>Dicas discretas</b><small>Avisos leves sobre ritmo e hobbies.</small></span></label>
+              <label class="option-toggle option-card"><input id="jarvisVoiceEnabled" type="checkbox"><span><b>Voz nas dicas</b><small>Desligado por padrão.</small></span></label>
+              <label class="option-toggle option-card"><input id="guardEnabled" type="checkbox"><span><b>Bloquear sites distrativos</b><small>Proteção via extensão do navegador.</small></span></label>
+              <div class="guard-fields">
+                <label class="field-label" for="guardDomains">Sites para bloquear</label>
+                <textarea id="guardDomains" rows="2" aria-label="Domínios para bloquear" placeholder="youtube.com, instagram.com, tiktok.com"></textarea>
+                <div class="section-heading">
+                  <span class="muted tiny" id="extensionStatus">Extensão desconectada</span>
+                  <button type="button" id="extensionGuide">Instalar extensão</button>
+                </div>
+              </div>
+            </div>
+            <details class="advanced-options-details">
+              <summary>Opções avançadas</summary>
+              <div class="advanced-options-body">
+                <label class="option-toggle"><input id="singleWindowEnabled" type="checkbox" checked><span><b>Modo janela única</b><small>Alerta ao sair da janela principal.</small></span></label>
+                <label class="option-toggle"><input id="startupPromptEnabled" type="checkbox"><span><b>Pop-up ao iniciar</b><small>Desativado no modo contínuo.</small></span></label>
+                <label class="field-label" for="guardMode">Regra de bloqueio</label>
+                <select id="guardMode" aria-label="Modo de proteção">
+                  <option value="blocklist">Bloquear a lista de sites</option>
+                  <option value="allowlist">Permitir apenas a lista</option>
+                </select>
+                <label class="field-label" for="objective">Objetivo manual</label>
+                <textarea id="objective" rows="2" maxlength="1500" placeholder="Opcional"></textarea>
+                <label class="option-toggle"><input id="captureEnabled" type="checkbox" checked><span><b>Capturas periódicas</b><small>Salvas apenas localmente.</small></span></label>
+                <label class="capture-interval">Intervalo
+                  <select id="captureInterval">
+                    <option value="30">30s</option>
+                    <option value="60" selected>1 min</option>
+                    <option value="120">2 min</option>
+                  </select>
+                </label>
+                <label class="field-label" for="analysisProvider">Análise visual</label>
+                <select id="analysisProvider" class="provider-select">
+                  <option value="local" selected>Local (métricas)</option>
+                  <option value="ollama">Ollama local (gemma3:4b)</option>
+                  <option value="openai">OpenAI API</option>
+                </select>
+                <label id="localModelField" class="field-label">Modelo Ollama <input id="localModel" list="ollamaModelsList" value="gemma3:4b" maxlength="80"></label>
+                <datalist id="ollamaModelsList"><option value="gemma3:4b"></option><option value="qwen2.5vl:7b"></option><option value="llava"></option></datalist>
+                <p class="muted tiny" id="providerHint" hidden></p>
+                <label class="option-toggle"><input id="aiAuto" type="checkbox"><span><b id="autoAnalysisLabel">Análise visual automática</b><small id="autoAnalysisHint">Até 8 por sessão.</small></span></label>
+              </div>
+            </details>
+          </div>
+        </details>
+        <p id="guardWarning" class="guard-warning" role="status" hidden>Extensão desconectada.</p>
+        <div class="privacy-state" hidden><span class="privacy-dot"></span><span id="contextStatus">Ativo</span></div>
+        <div class="context-actions" hidden><button id="captureNow" disabled>Capturar</button><button id="stopCaptures" disabled>Parar</button></div>
+      </article>
+    </div>
+
+    <div class="focus-col-right">
+      <article class="camera-card st-card">
+        <div class="section-heading">
+          <h2 class="st-card-title">Visão local <span id="points" class="st-badge"></span></h2>
+          <div class="cam-header-btns">
+            <button id="calibrate">Calibrar</button>
+            <button id="videoMode">Pontos</button>
+          </div>
+        </div>
+        <div class="st-camera-wrap">
+          <div class="camera">
+            <video id="video" autoplay muted playsinline hidden></video>
+            <img id="daemonPreview" alt="Prévia local contínua da câmera" hidden>
+            <canvas id="hud" width="800" height="360"></canvas>
+            <span id="cameraStatus">Desligada</span>
+            <span id="privacyMeshBadge" class="privacy-mesh-badge" hidden>Somente pontos</span>
+            <div id="cameraPlaceholder">
+              <img src="./brand.svg" class="brand-logo-img" width="42" height="42" alt="">
+              <p>Câmera pronta</p>
+              <small>100% local · sem vídeo</small>
+            </div>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <div class="arrow-legend"><span class="gaze-arrow">↗ Olhar</span><span class="head-arrow">↗ Cabeça</span><span id="cameraEcoBadge" class="eco-fps-badge" title="Frequência adaptativa local para economizar CPU e bateria">Eco adaptativo</span></div>
+          <button id="cameraToggle">Ativar câmera</button>
+          <span id="cameraHelp" hidden>Local</span>
+        </div>
+        <p id="calibrationSaved" class="calibration-saved" hidden>Calibrado. <button id="forgetCalibration" type="button">Resetar</button></p>
+      </article>
+
+      <article class="signals-card signals-card--slim st-card">
+        <div class="section-heading">
+          <h2 class="st-card-title">Sinais ao vivo</h2>
+          <label class="classify-inline">
+            <select id="category" title="Classificar janela atual">
+              <option value="neutral">Janela: Neutra</option>
+              <option value="focus">Janela: Foco</option>
+              <option value="study">Janela: Leitura</option>
+              <option value="distraction">Janela: Distração</option>
+            </select>
+          </label>
+        </div>
+        <div class="signals-clean">
+          <div><b>Olhar</b><small id="gaze">Inativo</small></div>
+          <div><b>Cabeça</b><small id="head">Inativo</small></div>
+          <div><b>Postura</b><small id="posture">Inativo</small></div>
+          <div><b>Piscadas</b><small id="face">Inativo</small></div>
+          <div><b>Cadência</b><small id="input">Aguardando</small></div>
+          <div><b>Janela</b><small id="window">Conectando…</small></div>
+          <div><b>Expressão</b><small id="emotion">Sem câmera</small></div>
+          <div><b>Celular</b><small id="phoneGuardState">Ativo</small></div>
+        </div>
+        <details class="quiet-details">
+          <summary>Medidas brutas</summary>
+          <div class="quiet-details-body">
+            <div id="signalMetrics" class="muted tiny">Sem leituras no momento.</div>
+            <p id="mouseMetrics" class="muted tiny"></p>
+            <p id="windowMetrics" class="muted tiny"></p>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 2: DESEMPENHO (2 CARTÕES ENXUTOS + DETALHES RECOLHIDOS) -->
+  <section id="report" class="page" hidden>
+    <div class="st-shell insights-minimal">
+      <div class="st-page-head">
+        <div>
+          <p class="eyebrow"><i></i>FASE 2 · DESEMPENHO</p>
+          <h1 class="st-title">Resumo do <em>dia.</em></h1>
+        </div>
+        <div class="report-top-controls">
+          <input id="reportDay" type="date" aria-label="Dia">
+          <button class="primary compact" id="pdf">PDF</button>
+        </div>
+      </div>
+
+      <article class="st-card">
+        <div class="section-heading">
+          <h2 id="summary" class="st-card-title">Curva de foco</h2>
+          <label class="muted tiny inline-goal-label">Meta <input id="dailyGoal" type="number" min="1" max="1440" value="120"> min</label>
+        </div>
+        <p id="reportText" class="report-summary-line">Sem sessões registradas hoje.</p>
+        <div class="daily-progress"><i id="dailyProgress"></i></div>
+        <div id="axisChartContainer" class="axis-chart-box" style="margin-top:12px"></div>
+        <div class="edu-split edu-split--clean" style="margin-top:12px">
+          <div class="edu-clean-col">
+            <div class="edu-clean-head edu-clean-head--pos"><span>✦</span><b>Fluxo</b></div>
+            <div id="studyFlowHighlights" class="edu-list-clean"></div>
+          </div>
+          <div class="edu-clean-col">
+            <div class="edu-clean-head edu-clean-head--neg"><span>⚠</span><b>Fugas</b></div>
+            <div id="studyEscapeHighlights" class="edu-list-clean"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- NARRATIVA + AUTORREFLEXÃO 1-CLIQUE & EVOLUÇÃO LONGITUDINAL / AUTONOMIA -->
+      <div class="report-srl-grid">
+        <article class="st-card narrative-card">
+          <div class="section-heading">
+            <h2 class="st-card-title">Narrativa do dia &amp; Autorreflexão</h2>
+            <span class="badge">Zimmerman · SRL</span>
+          </div>
+          <p id="dailyNarrativeText" class="narrative-story">Use o computador normalmente para gerar sua narrativa automática do dia.</p>
+          <div class="reflect-quick-box">
+            <div class="reflect-moods" role="group" aria-label="Como foi o bloco">
+              <button type="button" class="reflect-mood active" data-reflect-mood="flow">⚡ Fluí bem</button>
+              <button type="button" class="reflect-mood" data-reflect-mood="stuck">🧩 Travei</button>
+              <button type="button" class="reflect-mood" data-reflect-mood="tired">😮‍💨 Cansaço</button>
+            </div>
+            <div id="reflectSuggestChips" class="reflect-suggest-chips" aria-label="Registrar reflexão em 1 clique"></div>
+            <form id="reflectionForm" class="reflect-form">
+              <input id="reflectionInput" type="text" maxlength="300" placeholder="1 frase: o que você consolidou ou onde travou hoje?" autocomplete="off">
+              <button type="submit" class="primary compact">Salvar</button>
+            </form>
+            <div id="reflectionList" class="reflect-list"></div>
+          </div>
+        </article>
+
+        <article class="st-card evolution-card">
+          <div class="section-heading">
+            <h2 class="st-card-title">Evolução &amp; Autonomia (Fading)</h2>
+            <span id="autonomyLevelBadge" class="badge">Guia Ativo</span>
+          </div>
+          <div class="autonomy-meter">
+            <div class="autonomy-meter__top">
+              <strong id="autonomyScoreVal">0%</strong>
+              <small id="autonomySummaryText" class="muted tiny">Construindo seus primeiros hábitos autorregulados.</small>
+            </div>
+            <div class="progress kpi-bar"><i id="autonomyBar" style="width:0%"></i></div>
+          </div>
+          <p id="evoHeadline" class="tiny muted" style="margin:10px 0 6px">Dia 1 de linha de base — continue usando para acompanhar sua curva semanal.</p>
+          <div class="evo-kpis">
+            <div><span>Foco recente</span><b id="evoFocusDelta">—</b></div>
+            <div><span>Trocas/min</span><b id="evoSwitchDelta">—</b></div>
+            <div><span>Práticas SRL</span><b id="evoPracticesTotal">0</b></div>
+          </div>
+          <div id="evoBars" class="evo-bars" aria-label="Evolução diária de foco"></div>
+        </article>
+      </div>
+
+      <article class="st-card">
+        <div class="section-heading">
+          <h2 class="st-card-title">Aplicativos</h2>
+          <div class="legend"><span class="focus">Foco</span><span class="study">Leitura</span><span class="neutral">Neutro</span><span class="distraction">Distração</span></div>
+        </div>
+        <div id="appRows" class="app-rows"></div>
+        <button id="toggleApps" class="list-toggle" aria-controls="appRows" aria-expanded="false" hidden>Ver todos</button>
+
+        <details class="quiet-details">
+          <summary>Janelas monitoradas</summary>
+          <div class="quiet-details-body">
+            <div id="windowRows" class="app-rows"></div>
+            <button id="toggleWindows" class="list-toggle" aria-controls="windowRows" aria-expanded="false" hidden>Ver todos</button>
+          </div>
+        </details>
+
+        <details class="quiet-details">
+          <summary>Sessões, linha do tempo &amp; exportação</summary>
+          <div class="quiet-details-body">
+            <div id="activityBars"></div>
+            <div class="stats" id="reportStats"></div>
+            <div id="timeline" style="margin-top:8px"></div>
+            <div class="timeline-axis" hidden><span>Início</span><span>Fim</span></div>
+            <div id="sessions" style="margin-top:8px"></div>
+            <div class="export-actions">
+              <button id="export">Backup JSON</button>
+              <button id="csv">Exportar CSV</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="quiet-details">
+          <summary>Capturas da sessão (<span id="captureCount">0</span>)</summary>
+          <div class="quiet-details-body">
+            <div id="captureGallery"></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 3: MELHORIA (ULTRA-RESUMIDA E VOLTADA A DETALHES) -->
+  <section id="insights" class="page" hidden>
+    <div class="st-shell insights-minimal">
+      <div class="st-page-head">
+        <div>
+          <p class="eyebrow"><i></i>FASE 3 · AUTORREFLEXÃO</p>
+          <h1 class="st-title">Onde <em>melhorar.</em></h1>
+        </div>
+        <span class="st-chip info" id="insightsScenarioBadge">Programação</span>
+      </div>
+
+      <!-- FAIXA ULTRA-COMPACTA DE 4 INDICADORES -->
+      <article class="st-card insight-kpi-strip">
+        <div class="kpi-cell">
+          <small class="kpi-label">FOCO</small>
+          <div class="kpi-val-row"><strong id="score">0</strong><span class="kpi-sub" id="scoreLabel">Aguardando</span></div>
+          <span class="sr" id="predictiveStatus"></span>
+        </div>
+        <div class="kpi-cell">
+          <small class="kpi-label">FADIGA</small>
+          <div class="kpi-val-row"><strong id="predFatigueVal">0%</strong><span id="predFatigueBadge" class="pred-badge focus">Normal</span></div>
+          <div class="progress kpi-bar"><i id="predFatigueBar" style="width:0%"></i></div>
+          <span id="predFatigueDesc" class="sr"></span>
+        </div>
+        <div class="kpi-cell">
+          <small class="kpi-label">DISPERSÃO</small>
+          <div class="kpi-val-row"><strong id="predDispersionVal">0%</strong><span id="predDispersionBadge" class="pred-badge focus">Baixa</span></div>
+          <div class="progress kpi-bar"><i id="predDispersionBar" style="width:0%"></i></div>
+          <span id="predDispersionDesc" class="sr"></span>
+        </div>
+        <div class="kpi-cell">
+          <small class="kpi-label">CICLO</small>
+          <div class="kpi-val-row"><strong class="kpi-window" id="predOptimalWindow">50 min</strong></div>
+          <span class="kpi-hint" id="predBreakRecommendation">Pausa 4-4-4</span>
+        </div>
+      </article>
+
+      <!-- COMPORTAMENTO (2 COLUNAS LIMPAS — CLIQUE PARA DETALHE) -->
+      <article class="st-card edu-behavior-card" id="studyBehaviorCard">
+        <div class="section-heading">
+          <h2 class="st-card-title">Comportamento · <span id="behaviorScenarioName">Programação</span></h2>
+          <span class="badge" id="behaviorDataSource">Uso real</span>
+        </div>
+        <p id="behaviorScenarioContext" class="sr"></p>
+        <div class="edu-split edu-split--clean">
+          <div class="edu-clean-col">
+            <div class="edu-clean-head edu-clean-head--pos"><span>✦</span><b>Positivos</b></div>
+            <div id="positiveBehaviorList" class="detail-list"></div>
+          </div>
+          <div class="edu-clean-col">
+            <div class="edu-clean-head edu-clean-head--neg"><span>⚠</span><b>Negativos</b></div>
+            <div id="negativeBehaviorList" class="detail-list"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- GATILHOS (1 POR VEZ · VISÃO × HÁBITO · COMO EVITAR) -->
+      <article class="st-card edu-triggers-card" id="multimodalTriggersCard">
+        <div class="section-heading">
+          <h2 class="st-card-title">Gatilhos · Visão × Comportamento</h2>
+          <span class="badge" id="triggerSummaryBadge">Monitorando</span>
+        </div>
+        <div id="multimodalTriggersGrid" class="trigger-inspector"></div>
+
+        <div class="insight-action-bar">
+          <button class="primary compact" id="applyBlock">Aplicar ritmo</button>
+          <button type="button" class="compact" id="openBreatheFromInsights">4-4-4</button>
+          <button class="compact" id="recalculate">Atualizar</button>
+          <button class="compact" id="aiPdf">PDF</button>
+        </div>
+
+        <details class="quiet-details">
+          <summary>Plano sugerido &amp; detalhes técnicos</summary>
+          <div class="quiet-details-body">
+            <ol id="plan" class="clean-plan-list"></ol>
+            <div id="analysisFacts" class="quiet-facts"></div>
+            <div id="bottlenecks" class="recommendations"></div>
+          </div>
+        </details>
+
+        <details class="quiet-details">
+          <summary>Revisão visual por IA (Ollama / OpenAI)</summary>
+          <div class="quiet-details-body">
+            <div class="section-heading" style="margin-bottom:4px">
+              <span class="tiny muted">Revisão opcional de capturas</span>
+              <span id="aiConnection" class="tiny muted">Local</span>
+            </div>
+            <select id="reviewProvider" class="provider-select">
+              <option value="local">Local (sem modelo visual)</option>
+              <option value="ollama">Ollama local (gemma3:4b)</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+            <p id="selectionCount" class="muted tiny">Selecione capturas na aba Desempenho.</p>
+            <label class="option-toggle"><input id="approveUpload" type="checkbox" checked><span><small id="uploadConsentText">Autorizar análise local</small></span></label>
+            <button class="primary compact" id="analyzeCaptures" disabled>Analisar capturas</button>
+            <p class="muted tiny" id="analysisStatus"></p>
+            <a class="billing-link" href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener" hidden>API</a>
+            <div id="aiReviews"></div>
+          </div>
+        </details>
+      </article>
+
+      <!-- FASE DE TESTES · FEEDBACK DE ACURÁCIA & PESQUISA PÓS-INSTALAÇÃO (1 HORA) -->
+      <article class="st-card pilot-feedback-card" id="pilotFeedbackCard">
+        <div class="section-heading">
+          <h2 class="st-card-title">Fase de Testes · Feedback &amp; Piloto (1h)</h2>
+          <span class="badge" id="pilotSurveyStatusBadge">Aguardando 1h</span>
+        </div>
+        <p class="tiny muted" style="margin:0 0 10px">Valide cada notificação com <b>Acertou / Errou</b> e compartilhe sua avaliação após 1 hora de uso. Os dados ficam 100% locais no seu computador até você exportar.</p>
+        <div class="pilot-kpi-row">
+          <div class="pilot-kpi">
+            <span>Acurácia validada</span>
+            <strong id="pilotAccuracyVal">Sem votos</strong>
+            <small id="pilotAccuracySub" class="muted tiny">0 acertos · 0 erros</small>
+          </div>
+          <div class="pilot-kpi">
+            <span>Tempo desde 1ª instalação</span>
+            <strong id="pilotElapsedVal">0 min</strong>
+            <small id="pilotRemainingSub" class="muted tiny">Pop-up automático em ~60 min</small>
+          </div>
+          <div class="pilot-kpi">
+            <span>Avaliação pós-1h</span>
+            <strong id="pilotSurveyVal">Pendente</strong>
+            <small id="pilotSurveySub" class="muted tiny">Abre sozinha ao completar 1h</small>
+          </div>
+        </div>
+        <div class="insight-action-bar" style="margin-top:12px">
+          <button type="button" class="primary compact" id="openPilotSurveyBtn">★ Responder avaliação (1h)</button>
+          <button type="button" class="compact" id="testPilotAlertBtn">⚡ Testar alerta com feedback</button>
+          <button type="button" class="compact" id="exportPilotBtn">↓ Exportar piloto (.json)</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-checks">
+      <label><input type="checkbox" id="startup" checked> <span id="startupLabel">Iniciar com o sistema</span></label>
+      <label><input type="checkbox" id="widgetOnStartup" checked> Gerar widget flutuante ao iniciar</label>
+    </div>
+    <div class="footer-right">
+      <label class="mov">
+        <span>Efeitos de movimento</span>
+        <input type="checkbox" id="mov" checked>
+        <i></i>
+      </label>
+      <button id="tray">Minimizar para a bandeja</button>
+    </div>
+  </footer>
+</main>
+
+<!-- DIÁLOGOS NATIVOS DO COMPASSO (ESTÉTICA ALBA VIDRO FOSCO) -->
+<dialog id="breatheDialog" class="breathe-dialog" aria-labelledby="breatheTitle">
+  <div class="tutorial-header"><h2 id="breatheTitle">Micropausa Respiratória 4-4-4</h2><button class="tutorial-close" id="closeBreathe" type="button" aria-label="Fechar">✕</button></div>
+  <div class="breathe-body">
+    <div class="breathe-circle" id="breatheCircle"><span id="breathePhase">Inspirar</span><strong id="breatheCount">4s</strong></div>
+    <p class="muted tiny">Inspire por 4s, sustente por 4s e expire por 4s para reduzir a fadiga atencional.</p>
+    <div class="actions st-actions"><button type="button" id="toggleBreatheRun" class="primary">Iniciar ciclo</button><button type="button" id="doneBreathe">Concluir</button></div>
+  </div>
+</dialog>
+
+<dialog id="classifyDialog"><form method="dialog"><h2>Classificar aplicativo</h2><p id="classifyName"></p><select id="classifyValue"><option value="focus">Foco / Trabalho</option><option value="study">Reunião / Leitura</option><option value="neutral">Pausa / Neutro</option><option value="distraction">Distração</option></select><div class="actions st-actions"><button value="cancel">Cancelar</button><button class="primary" id="saveClassify" value="save">Salvar</button></div></form></dialog>
+
+<dialog id="projectDialog"><form method="dialog"><h2>Novo projeto</h2><input id="projectName" placeholder="Nome do projeto" maxlength="100" required><div class="actions st-actions"><button value="cancel" formnovalidate>Cancelar</button><button class="primary" value="save">Adicionar</button></div></form></dialog>
+
+<dialog id="calibrationDialog" aria-labelledby="calibrationTitle"><h2 id="calibrationTitle">Calibrar olhar e cabeça</h2><p id="calibrationHint">Olhe para o centro e clique em Centralizar rápido, ou acompanhe os 5 pontos.</p><div id="calibrationTarget" aria-hidden="true">⊕</div><div class="calibration-controls st-actions"><span id="calibrationStep">1 / 5 · Centro</span><button id="cancelCalibration">Cancelar</button><button id="quickCalibration" type="button">Centralizar rápido</button><button class="primary" id="captureCalibration">5 pontos</button></div></dialog>
+
+<dialog id="extensionDialog"><h2>Extensão do navegador</h2><ol><li>Abra as extensões do navegador em modo desenvolvedor.</li><li>Clique em “Carregar sem compactação” e selecione a pasta abaixo.</li></ol><div class="actions st-actions"><button id="showExtensionFolder">Abrir pasta</button><button id="closeExtensionGuide" class="primary">Fechar</button></div></dialog>
+
+<dialog id="capturePreview"><h2>Captura</h2><img id="capturePreviewImage" alt="Captura"><button id="closeCapturePreview">Fechar</button></dialog>
+
+<dialog id="startupDialog"><img src="brand.svg" class="startup-logo" alt=""><h2>Observação contínua</h2><label class="field-label">Atividade <select id="startupProject"></select></label><label class="field-label">Modo <select id="startupDuration"><option value="continuous" selected>Automático IA (Contínuo)</option><option value="25">25 min</option><option value="50">50 min</option><option value="90">90 min</option><option value="custom">Outro</option></select></label><label id="startupCustomField" class="field-label" hidden>Minutos <input id="startupCustom" type="number" min="1" max="1440" value="35"></label><label class="option-toggle"><input id="startupCamera" type="checkbox" checked><span>Ativar câmera</span></label><label class="option-toggle"><input id="showStartupPrompt" type="checkbox" checked><span>Mostrar ao iniciar</span></label><div class="actions st-actions"><button id="startupLater">Depois</button><button class="primary" id="startupBegin">Iniciar</button></div></dialog>
+
+<dialog id="tutorialDialog" class="tutorial-dialog" aria-labelledby="tutorialTitle">
+  <div class="tutorial-header"><h2 id="tutorialTitle"><img src="brand.svg" class="tutorial-brand-icon" alt=""> Guia rápido · Compasso IA</h2><button class="tutorial-close" id="closeTutorial" type="button" aria-label="Fechar">✕</button></div>
+  <div class="tutorial-step-dots"><span class="tutorial-dot active"></span><span class="tutorial-dot"></span><span class="tutorial-dot"></span><span class="tutorial-dot"></span></div>
+  <div class="tutorial-slide active" data-step="0">
+    <h3>1. Zero modelos fixos (Zero-Clique)</h3>
+    <div class="highlight-box">Você <b>não precisa escolher</b> Pomodoro, 50 min nem projeto antes de usar o computador. O Compasso inicia silenciosamente com o sistema e começa a acompanhar em segundo plano sozinho.</div>
+  </div>
+  <div class="tutorial-slide" data-step="1">
+    <h3>2. A IA aprende como você usa o PC</h3>
+    <div class="highlight-box">Cruzando janelas ativas, cadência de digitação, horários de pico e trocas de aplicativo, a IA descobre <b>seu ritmo real</b> e onde sua atenção costuma dispersar, dando dicas práticas personalizadas.</div>
+  </div>
+  <div class="tutorial-slide" data-step="2">
+    <h3>3. Hobby sem culpa &amp; Visão na borda</h3>
+    <div class="highlight-box">Quando você entra em jogos, música ou descanso voluntário, a IA <b>silencia alertas de cobrança</b>. A câmera local (MediaPipe) monitora postura/olhar 100% no seu PC e sugere <b>Pausa 4-4-4</b> quando há fadiga.</div>
+  </div>
+  <div class="tutorial-slide" data-step="3">
+    <h3>4. Visualizações &amp; Relatório completo</h3>
+    <div class="highlight-box">Use <b>Colunas</b>, <b>Amplo</b>, <b>Lista</b> ou o modo <b>Relógio</b> flutuante no topo, e acompanhe sua evolução na aba <b>2. Desempenho</b> e <b>3. Autorreflexão</b>.</div>
+  </div>
+  <div class="tutorial-nav">
+    <button id="tutorialPrev" type="button" disabled>Anterior</button>
+    <button class="primary" id="tutorialNext" type="button">Próximo</button>
+  </div>
+</dialog>
+
+<!-- MODAL DE RESPIRAÇÃO GUIADA ALBA (1, 3 E 5 MIN) -->
+<dialog id="voiceDialog" class="voice-dialog" aria-labelledby="voiceTitle">
+  <div class="tutorial-header">
+    <h2 id="voiceTitle">🎙 Voz &amp; Diálogo · Compasso</h2>
+    <div class="voice-header-right">
+      <span id="voiceEngineBadge" class="st-tag">Motor Local</span>
+      <button class="tutorial-close" id="closeVoiceDialog" type="button" aria-label="Fechar">✕</button>
+    </div>
+  </div>
+
+  <div class="voice-controls">
+    <button type="button" id="voiceMicBtn" class="primary voice-mic-btn" aria-pressed="false">🎙 Falar comando ou pergunta</button>
+    <label class="voice-speak-opt"><input type="checkbox" id="voiceSpeakToggle" checked> <span>Responder por voz</span></label>
+  </div>
+  <p id="voiceTranscript" class="voice-transcript" aria-live="polite">Pronto · fale um comando ou pergunta em português.</p>
+
+  <div class="voice-chips" aria-label="Atalhos rápidos">
+    <button type="button" class="voice-chip" data-voice-prompt="Como está meu foco hoje?">Como está meu foco?</button>
+    <button type="button" class="voice-chip" data-voice-prompt="Quais são meus gatilhos e como evitar?">Gatilhos &amp; evitar</button>
+    <button type="button" class="voice-chip" data-voice-prompt="Me dê um plano para o próximo bloco">Próximo bloco</button>
+    <button type="button" class="voice-chip" data-voice-prompt="Respirar">Respirar 1 min</button>
+    <button type="button" class="voice-chip" data-voice-prompt="Exportar PDF">Exportar PDF</button>
+  </div>
+
+  <div id="voiceMessages" class="voice-messages" role="log" aria-live="polite"></div>
+
+  <form id="voiceForm" class="voice-form">
+    <input id="voiceInput" type="text" maxlength="400" placeholder="Fale no microfone ou digite uma pergunta / comando..." autocomplete="off">
+    <button type="submit" class="primary">Enviar</button>
+  </form>
+
+  <details class="voice-engine-details">
+    <summary>Motor local (Ollama · Inkling 2 Mini / Gemma)</summary>
+    <div class="voice-engine-body">
+      <select id="voiceModelSelect" aria-label="Modelo de diálogo local">
+        <option value="inkling-2-mini">Automático · Ollama (inkling-2-mini / local)</option>
+        <option value="local">Somente Motor Local SRL (instantâneo)</option>
+      </select>
+      <p id="voiceOllamaHint" class="muted tiny">100% local (127.0.0.1) · sem credenciais externas. Opcional: <code>ollama pull inkling-2-mini</code>.</p>
+    </div>
+  </details>
+</dialog>
+
+<dialog id="mentorDialog" class="mentor-dialog" aria-labelledby="mentorTitle">
+  <div class="tutorial-header">
+    <h2 id="mentorTitle">✦ Mentor Científico · Reeducação Cognitiva</h2>
+    <div class="voice-header-right">
+      <span id="mentorBadge" class="st-tag">REEDUCAÇÃO · FADIGA</span>
+      <button class="tutorial-close" id="closeMentorDialog" type="button" aria-label="Fechar">✕</button>
+    </div>
+  </div>
+
+  <div class="mentor-proto-tabs" role="tablist" aria-label="Protocolos científicos">
+    <button type="button" class="mentor-tab active" data-mentor-proto="fatigue">Fadiga &amp; Pausa</button>
+    <button type="button" class="mentor-tab" data-mentor-proto="fragmentation">Trocas &amp; Foco</button>
+    <button type="button" class="mentor-tab" data-mentor-proto="stuck">Travamento / Bug</button>
+    <button type="button" class="mentor-tab" data-mentor-proto="recall">Recuperação Ativa</button>
+  </div>
+
+  <div class="mentor-diagnosis-box">
+    <h3 id="mentorCardTitle">Fadiga elevada detectada — risco alto de retrabalho</h3>
+    <p id="mentorObserved"></p>
+  </div>
+
+  <div class="mentor-science-box">
+    <div class="mentor-science-head">
+      <span>BASE CIENTÍFICA EXPLÍCITA</span>
+      <b id="mentorScienceCite">Albulescu et al. (2022)</b>
+    </div>
+    <p id="mentorScienceBody"></p>
+  </div>
+
+  <div class="mentor-practice-box">
+    <strong id="mentorPracticeTitle">Micro-Prática Guiada</strong>
+    <p id="mentorPracticeIntro" class="muted tiny"></p>
+    <div id="mentorPracticeBody"></div>
+  </div>
+
+  <div class="mentor-feedback-row">
+    <span class="muted tiny">Este diagnóstico fez sentido para você?</span>
+    <div class="mentor-feedback-btns">
+      <button type="button" id="mentorHelpfulBtn" class="mentor-rate-btn">👍 Fez sentido</button>
+      <button type="button" id="mentorDismissBtn" class="mentor-rate-btn">👎 Ajustar</button>
+      <button type="button" id="mentorAskVoiceBtn" class="mentor-rate-btn">🎙 Conversar</button>
+    </div>
+  </div>
+  <p id="mentorFeedbackStatus" class="mentor-feedback-status" hidden></p>
+
+  <div class="mentor-stats-row">
+    <div><span>Práticas concluídas</span><b id="mentorStatPractices">0</b></div>
+    <div><span>Acurácia percebida</span><b id="mentorStatAccuracy">Em calibração</b></div>
+    <div><span>Autonomia / Fading</span><b id="mentorStatSensitivity">Guia Ativo</b></div>
+  </div>
+
+  <div class="mentor-personas-direct" id="mentorPersonasSection">
+    <div class="mentor-personas-head">
+      <span>SIMULAR CENÁRIO REAL (1 CLIQUE · TESTE / APRESENTAÇÃO)</span>
+    </div>
+    <div id="mentorPersonaList" class="voice-chips"></div>
+  </div>
+
+  <details class="voice-engine-details">
+    <summary>Histórico de micro-práticas registradas</summary>
+    <div class="voice-engine-body">
+      <div id="mentorRecentLog" class="mentor-recent-log"></div>
+    </div>
+  </details>
+</dialog>
+
+<dialog id="pilotSurveyDialog" class="mentor-dialog pilot-survey-dialog" aria-labelledby="pilotSurveyTitle">
+  <div class="tutorial-header">
+    <h2 id="pilotSurveyTitle">★ 1 hora com o Compasso — qual sua opinião?</h2>
+    <button class="tutorial-close" id="closePilotSurvey" type="button" aria-label="Fechar">✕</button>
+  </div>
+  <p class="muted tiny" style="margin:0 0 12px">Obrigado por participar da fase de testes do Compasso 4.2 PRO! Suas respostas ficam salvas localmente e ajudam nossa equipe (UFRPE) a melhorar a precisão e o conforto.</p>
+
+  <div class="pilot-scale-box">
+    <div class="pilot-scale-head"><b>1. Experiência geral até agora</b><span class="muted tiny">1 fraca · 5 excelente</span></div>
+    <div class="pilot-scale-btns" data-pilot-scale="rating" role="radiogroup" aria-label="Experiência geral">
+      <button type="button" data-val="1">1</button>
+      <button type="button" data-val="2">2</button>
+      <button type="button" data-val="3">3</button>
+      <button type="button" data-val="4">4</button>
+      <button type="button" data-val="5" class="active">5</button>
+    </div>
+  </div>
+
+  <div class="pilot-scale-box">
+    <div class="pilot-scale-head"><b>2. Os alertas acertaram e ajudaram no seu foco?</b><span class="muted tiny">1 pouco · 5 muito úteis</span></div>
+    <div class="pilot-scale-btns" data-pilot-scale="usefulness" role="radiogroup" aria-label="Utilidade dos alertas">
+      <button type="button" data-val="1">1</button>
+      <button type="button" data-val="2">2</button>
+      <button type="button" data-val="3">3</button>
+      <button type="button" data-val="4">4</button>
+      <button type="button" data-val="5" class="active">5</button>
+    </div>
+  </div>
+
+  <div class="pilot-scale-box">
+    <div class="pilot-scale-head"><b>3. Nível de conforto / discrição (pouco invasivo)</b><span class="muted tiny">1 invasivo · 5 super discreto</span></div>
+    <div class="pilot-scale-btns" data-pilot-scale="intrusiveness" role="radiogroup" aria-label="Discrição">
+      <button type="button" data-val="1">1</button>
+      <button type="button" data-val="2">2</button>
+      <button type="button" data-val="3">3</button>
+      <button type="button" data-val="4">4</button>
+      <button type="button" data-val="5" class="active">5</button>
+    </div>
+  </div>
+
+  <label class="mentor-field" style="margin-top:10px">
+    <span>Comentário, elogio ou o que podemos melhorar (opcional):</span>
+    <textarea id="pilotSurveyComment" rows="3" maxlength="800" placeholder="Ex.: O alerta de fadiga acertou bem; gostaria de ajustar o tempo do anti-celular..."></textarea>
+  </label>
+
+  <p id="pilotSurveyFeedbackMsg" class="mentor-feedback-status" hidden></p>
+
+  <div class="pilot-survey-actions">
+    <button type="button" id="pilotSurveySubmit" class="primary">Enviar avaliação</button>
+    <button type="button" id="pilotSurveySnooze">Lembrar em 30 min</button>
+    <button type="button" id="pilotSurveyDismiss">Agora não</button>
+  </div>
+</dialog>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="dlg__f" data-fechar></div>
+  <div class="dlg__c">
+    <button class="dlg__x" type="button" data-fechar aria-label="Fechar">✕</button>
+    <p class="dlg__eb" id="dlgEb">SUA PAUSA DE 1 MINUTO</p>
+    <h2 id="dlgT">Um pouco de espaço para respirar.</h2>
+    <p class="dlg__p">Deixe os ombros soltarem. Siga um ritmo confortável antes de voltar à tela.</p>
+    <div class="resp" id="resp">
+      <div class="resp__orb" id="orb"></div>
+      <div class="resp__lab">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8h9a2.5 2.5 0 100-5M3 12h14a3 3 0 110 6M3 16h6"/></svg>
+        <strong id="respT" aria-live="polite">Encontre a sua calma.</strong>
+        <span id="respS">1:00 restante</span>
+      </div>
+    </div>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="dlg__a">
+      <button class="primario" type="button" id="iniciar">Começar · 1 minuto</button>
+      <button class="texto" type="button" data-fechar id="fimBtn">Encerrar sessão</button>
+    </div>
+    <p class="dlg__h" id="dlgH">Fechar encerra a sessão. Só as sessões concluídas são salvas.</p>
+  </div>
+</div>
+
+<script type="module">
+import { mountCompasso3D, renderFallbackLogo } from './compasso-3d.js';
+
+function bootBrand3D(opts) {
+  const host = opts?.host;
+  if (!host) return;
+  let mounted = false;
+  let ro = null;
+  let mo = null;
+  const cleanup = () => {
+    if (ro) { ro.disconnect(); ro = null; }
+    if (mo) { mo.disconnect(); mo = null; }
+    window.removeEventListener('resize', tryMount);
+  };
+  const tryMount = () => {
+    if (mounted) return;
+    if (document.body.classList.contains('widget-mode') || !host.offsetParent || host.clientWidth <= 0 || host.clientHeight <= 0) return;
+    mounted = true;
+    cleanup();
+    try {
+      mountCompasso3D(opts);
+    } catch (err) {
+      console.warn('3D indisponível, exibindo logotipo vetorial original:', err);
+      renderFallbackLogo(host);
+    }
+  };
+  tryMount();
+  if (!mounted) {
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(tryMount);
+      ro.observe(host);
+    }
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => requestAnimationFrame(tryMount));
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    window.addEventListener('resize', tryMount, { passive: true });
+  }
+}
+
+bootBrand3D({
+  host: document.getElementById('authRingCanvas'),
+  resetBtn: document.getElementById('authResetar'),
+  compact: false,
+});
+
+bootBrand3D({
+  host: document.getElementById('appRingCanvas'),
+  resetBtn: document.getElementById('appResetar'),
+  compact: true,
+});
+</script>
+</body>
+</html>
