@@ -1,0 +1,53 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\title{Compasso Cognitivo: Ambiente Inteligente de Hiperfoco, Telemetria Multimodal na Borda e Mentoria Metacognitiva para Aprendizagem Autorregulada}
+
+\author{José Albérico Rocha da Silva, Igor Alexandre da Silva Santos,\\
+Luis Eduardo Tavares Gomes da Silva, Cauã da Cunha Lira}
+
+\address{Departamento de Computação -- Universidade Federal Rural de Pernambuco (UFRPE)\\
+  Recife -- PE -- Brasil\\
+  Disciplina de Tecnologias na Educação (2026.2) -- Prof. Lucas Silva
+}
+\email{jose.alberico@ufrpe.br, \{igor.santos, luis.gomes, caua.lira\}@ufrpe.br}
+
+\begin{document} 
+
+\maketitle
+
+\begin{abstract}
+A dispersão digital e a fragmentação atencional crônica, agravadas pela multitarefa contínua (\textit{task switching}) e pela ilusão de foco em navegação desordenada, representam barreiras universais à aprendizagem autodirigida e ao trabalho intelectual contemporâneo. As ferramentas comerciais tradicionais restringem-se ao bloqueio autoritário cego ou à vigilância retrospectiva com envio de dados privados para servidores em nuvem, enquanto sistemas acadêmicos multimodais dependem frequentemente de sensores dedicados de laboratório. Este artigo apresenta o \textbf{Compasso Cognitivo (v4.2 PRO)}, um aplicativo desktop multiplataforma (Windows e macOS) que executa telemetria multimodal 100\% local na estação de trabalho do usuário, mapeando 511 pontos anatômicos via MediaPipe e WebGL (478 pontos faciais/íris e 33 articulações corporais, com análise expressiva FACS e Eco FPS adaptativo) cruzados com 9 sinais comportamentais agregados do sistema operacional (sem \textit{keylogger} e sem gravação de vídeo). O motor local em Python e SQLite integra o ciclo de Aprendizagem Autorregulada (SRL) a protocolos de Intervenção Adaptativa no Momento Certo (JITAI) -- incluindo alerta anti-celular e quatro micro-práticas guiadas de 60 segundos -- com suporte opcional a modelos de linguagem locais via Ollama (\texttt{gemma3:4b}). A validação combinou 23 testes automatizados, uma primeira rodada de usabilidade (\textit{Think Aloud}, $n=3$) que orientou o redesign da interface Alba em três abas fixas, e uma segunda rodada em uso real (68 minutos, 77 trocas de janela), na qual 100\% dos alertas disparados (3/3) foram validados como úteis pelo usuário, revelando ainda o desafio de classificação automática fora de ambientes de desenvolvimento (IDEs).
+\end{abstract}
+
+\begin{englishabstract}
+Digital distraction and chronic attentional fragmentation, aggravated by continuous task switching and the illusion of focus during unstructured browsing, represent universal barriers to self-directed learning and contemporary knowledge work. Traditional commercial tools are limited to authoritarian blocking or retrospective tracking that transmits private user data to cloud servers, whereas academic multimodal systems often rely on costly dedicated laboratory sensors. This paper presents \textbf{Compasso Cognitivo (v4.2 PRO)}, a cross-platform desktop application (Windows and macOS) that executes 100\% local multimodal telemetry on the learner's workstation, mapping 511 anatomical landmarks via MediaPipe and WebGL (478 facial/iris landmarks and 33 body joints, with FACS expressive states and adaptive Eco FPS) fused with 9 aggregated operating system behavioral signals (no keylogger and no video recording). The local Python/SQLite engine couples the Self-Regulated Learning (SRL) cycle with Just-In-Time Adaptive Interventions (JITAI) -- including an anti-smartphone alert and four 60-second guided micro-practices -- with optional local LLM support via Ollama (\texttt{gemma3:4b}). Evaluation combined 23 automated tests, a first usability round (\textit{Think Aloud}, $n=3$) that guided the Alba three-tab interface redesign, and a second real-world validation round (68 minutes, 77 window switches), in which 100\% of triggered alerts (3/3) were rated useful by the user, while transparently exposing automatic classification limitations outside IDEs.
+\end{englishabstract}
+
+% Inclusão Modular das Seções do Artigo
+\input{sections/01_introducao}
+\input{sections/02_fundamentacao_trabalhos_relacionados}
+\input{sections/03_metodologia}
+\input{sections/04_desenvolvimento_resultados}
+\input{sections/05_conclusao}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

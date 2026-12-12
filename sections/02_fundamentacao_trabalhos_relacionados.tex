@@ -1,0 +1,67 @@
+﻿% Seção 2: Trabalhos Relacionados
+\section{Trabalhos Relacionados e Estado da Arte}
+\label{sec:trabalhos_relacionados}
+
+A mitigação da dispersão e o apoio à autorregulação em ambientes mediados por computador têm sido investigados tanto na indústria de softwares de produtividade quanto na comunidade científica de Informática na Educação e Interação Humano-Computador (IHC). Esta seção revisa criticamente as abordagens comerciais consolidadas e as principais contribuições acadêmicas contemporâneas, estabelecendo a matriz comparativa que fundamenta a proposta do Compasso Cognitivo.
+
+\subsection{Ferramentas Comerciais de Foco e Produtividade}
+
+O mercado de tecnologia de produtividade consolidou diversas soluções para o gerenciamento do tempo em tela:
+\begin{itemize}
+    \item \textbf{RescueTime:} Pioneiro no rastreamento automatizado em segundo plano, monitora processos e janelas ativas em sistemas desktop \cite{mark2014stress}. Embora forneça relatórios longitudinais detalhados sobre o tempo despendido por categorias (produtivo, neutro, distrator), opera de forma estritamente retrospectiva. Não oferece suporte em tempo real durante a execução da tarefa, desconhece o estado postural e o olhar do estudante, e envia os históricos de janelas para servidores em nuvem.
+    \item \textbf{Rize.io:} Emprega algoritmos inteligentes para estimar o escore de foco e alertar o usuário sobre sobrecarga de trabalho contínuo. Apesar de representar um avanço na modelagem temporal, trata-se de um software proprietário fechado que carece de visão computacional (não detecta smartphone nem alinhamento corporal) e processa os dados em infraestrutura de terceiros mediante assinatura comercial.
+    \item \textbf{Centered:} Combina listas de afazeres com intervenções sonoras pré-gravadas e bloqueio de notificações para promover o estado de fluxo (\textit{flow state}). Contudo, seus alertas não são adaptados ao contexto cognitivo real do estudante, não avaliam a postura física e dependem de conectividade contínua com a nuvem corporativa.
+\end{itemize}
+
+Em suma, as ferramentas comerciais falham em proporcionar uma experiência pedagógica formativa: ou atuam de forma punitiva (bloqueadores cegos) ou como vigilância retrospectiva, negligenciando a soberania de dados do aluno e a dimensão fisiológica do estudo prolongado.
+
+\subsection{Detecção Multimodal de Engajamento e Atenção na Literatura Acadêmica}
+
+Na literatura científica, a emergência da Analítica de Aprendizagem Multimodal (\textit{Multimodal Learning Analytics} -- MMLA) consolidou a premissa de que a fusão de canais sensoriais supera substancialmente a análise isolada de registros de interação (\textit{log files}) para inferir estados cognitivos e metacognitivos \cite{azevedo2020reflections,giannakos2022multimodal}.
+
+O trabalho seminal de \cite{bosch2016detecting} investigou a detecção de engajamento discente em ambientes de aprendizagem mediados por computador utilizando visão computacional aplicada a webcams comerciais convencionais. Os autores demonstraram a viabilidade técnica de extrair sinais atencionais e afetivos robustos a partir de microexpressões faciais e movimentos de cabeça com baixo custo computacional. Contudo, a pesquisa limitou-se à predição diagnóstica retrospectiva sobre gravações de vídeo em laboratório, sem incorporar mecanismos de intervenção pedagógica adaptativa ou tutoria em tempo real.
+
+Avançando em direção à intervenção ativa, \cite{hutt2021breaking} desenvolveram e avaliaram em salas de aula reais um sistema atencional inteligente capaz de identificar divagação mental (\textit{mind wandering}) por meio de rastreamento ocular (\textit{eye-tracking}) contínuo, disparando intervenções adaptativas na interface sempre que a dispersão era detectada. Os experimentos demonstraram empiricamente que o feedback em tempo real reduziu significativamente os episódios de desatenção e aprimorou a retenção do conteúdo. Não obstante sua relevância, o sistema dependeu obrigatoriamente de barras de rastreamento ocular dedicadas e de alto custo (Tobii Eye Tracker), restringindo sua aplicabilidade ecológica no estudo doméstico autônomo, além de não auditar os processos e alternâncias de janelas no sistema operacional do computador.
+
+Por sua vez, \cite{sharma2019building} propuseram um arcabouço multimodal completo para modelagem da sobrecarga cognitiva em estudantes, sincronizando sinais de rastreamento ocular, eletroencefalografia (EEG) e expressões faciais durante a resolução de problemas complexos. Os autores comprovaram que a correlação entre múltiplos fluxos fisiológicos fornece estimativas superiores sobre o esgotamento da memória de trabalho. Todavia, a sofisticação do aparato experimental (eletrodos de contato e sensores invasivos) torna a abordagem inviável para adoção cotidiana fora de laboratórios especializados de neurociência cognitiva.
+
+Estudos mais recentes, como os de \cite{hutt2024webcam}, ratificam a precisão geométrica de estimativas de olhar baseadas em webcams padrão de consumidor para predição de desvios atencionais em tarefas de leitura digital, corroborando a premissa de que hardware acessível é tecnicamente viável para inferência educacional.
+
+\subsection{Análise Comparativa e Posicionamento do Compasso Cognitivo}
+
+A Tabela~\ref{tab:competidores} sintetiza a comparação sistemática entre os principais trabalhos do estado da arte e o Compasso Cognitivo, considerando as dimensões operacionais, pedagógicas e computacionais.
+
+\begin{table*}[t]
+\centering
+\caption{Matriz comparativa de funcionalidades e requisitos técnicos entre sistemas do estado da arte e o Compasso Cognitivo.}
+\label{tab:competidores}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Trabalho / Sistema} & \textbf{\begin{tabular}[c]{@{}c@{}}Rastreamento\\de Janelas\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Visão Leve em\\Webcam Padrão\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Detecção de\\Smartphone\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Mentoria IA\\em Linguagem\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Privacidade 100\%\\na Borda (On-Device)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Latência Real\\($<$ 50ms)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Consumo Baixo\\de CPU/Bateria\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Maturidade e\\Escala Comercial\end{tabular}} \\
+\midrule
+RescueTime \cite{mark2014stress}       & \textbf{Sim} & Não & Não & Não & Não & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+Rize.io                                & \textbf{Sim} & Não & Não & Parcial & Não & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+Centered                               & \textbf{Sim} & Não & Não & Parcial & Não & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+Hutt et al. (2021) \cite{hutt2021breaking} & Não & Parcial$^*$ & Não & Parcial & Não & \textbf{Sim} & Desconhecido & Não \\
+Bosch et al. (2016) \cite{bosch2016detecting} & Não & \textbf{Sim} & Não & Não & Não & Parcial & Desconhecido & Não \\
+Sharma et al. (2019) \cite{sharma2019building} & Não & Parcial$^*$ & Não & Não & Não & Desconhecido & Desconhecido & Não \\
+\midrule
+\textbf{Compasso Cognitivo (O Proposto)} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Parcial}$^\dagger$ & \textbf{Não}$^\ddagger$ \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize
+$^*$ Exigiu hardware proprietário de laboratório (Tobii ou EEG).\\
+$^\dagger$ A inferência visual local (MediaPipe + WebGL + motor Python) em CPU eleva o consumo de processador em relação a rastreadores puramente textuais (mitigado por Eco FPS adaptativo), assumindo esse \textit{trade-off} em prol da soberania total de dados; o uso de LLM local (Ollama/\texttt{gemma3:4b}) é opcional.\\
+$^\ddagger$ Trata-se de um protótipo funcional (v4.2 PRO) em fase de validação piloto ecológica, ainda sem a escala comercial de plataformas consolidadas.
+\end{flushleft}
+\end{table*}
+
+A análise evidencia que o Compasso Cognitivo ocupa um quadrante único na literatura:
+\begin{enumerate}
+    \item \textbf{Fusão de sinais de SO e Visão Computacional na Borda:} Enquanto softwares comerciais ignoram a postura física e o olhar do aprendiz, e protótipos de laboratório ignoram o ambiente operacional de trabalho do computador, o Compasso correlaciona ambos os canais localmente de forma leve e contínua.
+    \item \textbf{Soberania de Dados e Privacidade Inegociável:} Ao contrário das plataformas que transmitem dados sensíveis para servidores em nuvem, todo o processamento (visão com MediaPipe/FACS, armazenamento SQLite e IA local opcional via Ollama) ocorre na máquina do usuário, sem gravar vídeo e sem \textit{keylogger}, em conformidade com a LGPD.
+    \item \textbf{Transição de Punição para Autorregulação:} Em vez de impor bloqueios autoritários ou cronômetros rígidos de 25 minutos, o sistema aplica o ciclo SRL \cite{zimmerman2002becoming} e protocolos JITAI para contextualizar desvios e fomentar a consciência metacognitiva no ritmo real do usuário.
+\end{enumerate}

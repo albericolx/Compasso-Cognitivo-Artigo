@@ -1,0 +1,60 @@
+% Seção 4: Desenvolvimento, Validação e Resultados
+\section{Desenvolvimento, Validação e Resultados}
+\label{sec:resultados}
+
+A implementação evoluiu para a versão \textbf{Compasso Cognitivo v4.2 PRO (Alba)}, consolidada em um executável portátil para Windows (\texttt{Compasso.exe}) e versão nativa para macOS, além de um \textit{widget} circular flutuante na área de trabalho que acompanha o ritmo em segundo plano sem disputar o foco visual do aprendiz. A validação do sistema foi conduzida em três frentes complementares: verificação técnica automatizada, testes qualitativos de usabilidade (\textit{Rodada 1}) e avaliação ecológica em rotina real de trabalho (\textit{Rodada 2}).
+
+\subsection{Verificação Técnica Automatizada e Redesign da Interface Alba}
+
+Na etapa de engenharia de software, o núcleo do sistema foi submetido a uma suíte de \textbf{23 testes automatizados em Python} (cobrindo persistência SQLite, migrações, backup/restauração JSON sem dados pessoais, consentimento por sessão, cancelamento de sessões pausadas e divisão de relatórios na meia-noite), somados a testes automatizados em JavaScript para a geometria dos 511 pontos anatômicos (rejeição de calibrações inválidas e cinco zonas oculares) e testes de isolamento da extensão de navegador. Em testes locais com Ollama (\texttt{gemma3:4b}), a análise opcional foi concluída integralmente na máquina do usuário sem qualquer requisição externa.
+
+Para avaliar a experiência de uso com participantes reais, realizou-se a \textbf{Rodada 1 de Usabilidade} sobre a primeira versão do protótipo (v1), empregando o método \textit{Think Aloud} com três perfis distintos de trabalhadores do conhecimento: um arquiteto, um professor e um desenvolvedor (avaliação em escala Likert de 1 a 5). A Tabela~\ref{tab:usabilidade_r1} sintetiza os principais gargalos identificados e as soluções arquiteturais incorporadas no redesign \textbf{Alba (v4.2 PRO)}.
+
+\begin{table}[ht]
+\centering
+\caption{Principais achados da Rodada 1 de usabilidade (\textit{Think Aloud}, $n=3$, escala 1--5) e reformulações implementadas na versão v4.2 PRO (Alba).}
+\label{tab:usabilidade_r1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcl}
+\toprule
+\textbf{Gargalo Identificado (v1)} & \textbf{Nota Média} & \textbf{Solução Implementada na v4.2 PRO (Alba)} \\
+\midrule
+Cliques sem resposta visual clara & 1,7 / 5 & Feedback imediato e estados visuais explícitos em cada botão \\
+Fluxo confuso e receio de perder dados & 1,7 / 5 & Navegação fixa em 3 abas (\textit{1. Estudo}, \textit{2. Desempenho}, \textit{3. Melhoria}) \\
+Ausência de tela limpa de fechamento & 2,7 / 5 & Resumo visual do dia, curva de foco e exportação direta em PDF/CSV/JSON \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Como resultado direto dessa rodada, a interface \textbf{Alba} (tema \textit{Névoa verde}) passou a mapear explicitamente as três fases do ciclo SRL \cite{zimmerman2002becoming}: \textbf{Aba 1 (Estudo)} com acesso rápido local em 1 clique, perfis de atividade (\textit{Auto, Programação, Leitura, Exercícios, Escrita/TCC}) e micro-práticas de 60 segundos; \textbf{Aba 2 (Desempenho)} com curva temporal de foco, blocos de fluxo contínuo \textit{versus} fugas e índice de autonomia; e \textbf{Aba 3 (Melhoria)} cruzando sinais visuais com hábitos de janela para sugerir estratégias concretas de prevenção.
+
+\subsection{Rodada 2: Validação Ecológica em Uso Real (v4.2 PRO)}
+
+Após o redesign, conduziu-se uma sessão de avaliação ecológica da versão v4.2 PRO em ambiente real de trabalho intelectual, totalizando \textbf{68 minutos contínuos de uso}, \textbf{77 trocas de janela} e \textbf{19 minutos de visão computacional local ativa} (sem gravação de vídeo). Os resultados observados estão sintetizados na Tabela~\ref{tab:rodada2}.
+
+\begin{table}[ht]
+\centering
+\caption{Síntese quantitativa da Rodada 2 em uso real de trabalho (Compasso v4.2 PRO).}
+\label{tab:rodada2}
+\begin{tabular}{llp{7.8cm}}
+\toprule
+\textbf{Indicador} & \textbf{Resultado} & \textbf{Interpretação Empírica} \\
+\midrule
+Duração monitorada & 68 min & Rotina real de trabalho com 77 trocas de janela e 19 min de visão local. \\
+Precisão percebida dos alertas & \textbf{3 / 3 (100\%)} & 2 alertas anti-celular e 1 alerta de fadiga validados como úteis (\textit{Sim}) pelo usuário. \\
+Classificação fora de IDE & \textbf{0 / 100} & Limite descoberto: no perfil \textit{Programação}, planilhas e sistema acadêmico (SUAP) no Chrome foram classificados como \textit{Neutro}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussão e Limitações}
+
+Os resultados preliminares permitem observar duas conclusões objetivas: (i) a fusão local de visão computacional e telemetria do sistema operacional mostrou-se operacionalmente viável em hardware comum de consumidor, entregando intervenções pertinentes (100\% de utilidade nos alertas disparados na Rodada 2) sem comprometer a privacidade do usuário; e (ii) o método \textit{Think Aloud} revelou que a sobrecarga visual da interface compromete o próprio propósito de autorregulação, justificando a migração para o padrão silencioso em três abas e \textit{widget} flutuante.
+
+Em consonância com o rigor científico, explicita-se o que os dados atuais \textbf{não permitem concluir}:
+\begin{itemize}
+    \item \textbf{Classificação automática fora de IDEs:} A Rodada 2 expôs que, sob o perfil \textit{Programação}, tarefas produtivas executadas no navegador (planilhas e portais institucionais como o SUAP) ainda são rotuladas como neutras, exigindo ampliação das regras contextuais por título/domínio.
+    \item \textbf{Limites sensoriais e clínicos:} As estimativas geométricas de olhar e postura são aproximadas e sensíveis a iluminação, uso de óculos e enquadramento da câmera. O sistema não constitui instrumento de diagnóstico clínico, ergonômico ou de avaliação escolar.
+    \item \textbf{Efeito longitudinal na aprendizagem:} A mensuração estatística de redução sustentada de trocas de contexto e de ganho de desempenho acadêmico depende da conclusão do piloto ecológico de duas semanas com amostra ampliada.
+\end{itemize}

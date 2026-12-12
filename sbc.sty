@@ -1,0 +1,82 @@
+% sbc.sty - Pacote de estilo para artigos da SBC (Sociedade Brasileira de Computação)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sbc}[2003/03/21 SBC conference style]
+
+\RequirePackage{graphicx}
+\RequirePackage{url}
+
+% Dimensões e Margens da Página
+\setlength{\paperheight}{29.7cm}
+\setlength{\paperwidth}{21.0cm}
+\setlength{\voffset}{-2.54cm}
+\setlength{\hoffset}{-2.54cm}
+\setlength{\topmargin}{3.5cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\topskip}{0cm}
+\setlength{\textheight}{22.7cm}
+\setlength{\textwidth}{15.0cm}
+\setlength{\footskip}{0cm}
+\setlength{\oddsidemargin}{3.0cm}
+\setlength{\evensidemargin}{3.0cm}
+
+% Parágrafos
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0cm}
+\pagestyle{empty}
+
+% Título e Autores
+\def\title#1{\gdef\@title{\bf\uppercase{#1}}}
+\def\address#1{\gdef\@address{#1}}
+\def\email#1{\gdef\@email{#1}}
+
+\def\maketitle{\par
+ \begingroup
+   \def\thefootnote{\fnsymbol{footnote}}
+   \def\@makefnmark{\hbox to 0pt{$^{\@thefnmark}$\hss}}
+   \newpage
+   \null
+   \begin{center}
+     {\large\bf \@title \par}
+     \vskip 1.5em
+     {\normalsize
+      \lineskip .5em
+      \begin{tabular}[t]{c}\@author
+      \end{tabular}\par}
+     \vskip 1em
+     {\small \@address \par}
+     \vskip 0.5em
+     {\small \texttt{\@email} \par}
+   \end{center}
+   \par
+   \vskip 1.5em
+ \endgroup
+ \setcounter{footnote}{0}
+ \let\maketitle\relax
+ \let\@maketitle\relax
+ \gdef\@address{}
+ \gdef\@author{}\gdef\@title{}}
+
+% Resumo e Abstract
+\renewenvironment{abstract}{%
+      \begin{center}%
+        {\bf Resumo\vspace{-.5em}\vspace{0pt}}%
+      \end{center}%
+      \small
+      \begin{list}{}{\setlength{\leftmargin}{0cm}\setlength{\rightmargin}{0cm}}%
+      \item\relax}
+      {\end{list}}
+
+\newenvironment{englishabstract}{%
+      \begin{center}%
+        {\bf Abstract\vspace{-.5em}\vspace{0pt}}%
+      \end{center}%
+      \small
+      \begin{list}{}{\setlength{\leftmargin}{0cm}\setlength{\rightmargin}{0cm}}%
+      \item\relax}
+      {\end{list}}
+
+% Formatação de Seções
+\def\section{\@startsection {section}{1}{\z@}{-3.5ex plus -1ex minus -.2ex}{2.3ex plus .2ex}{\bf\normalsize}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex plus -1ex minus -.2ex}{1.5ex plus .2ex}{\bf\normalsize}}
+\def\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex plus -1ex minus -.2ex}{1.5ex plus .2ex}{\bf\normalsize}}

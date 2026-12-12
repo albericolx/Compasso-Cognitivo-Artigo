@@ -1,0 +1,38 @@
+% Seção 3: Metodologia e Arquitetura do Sistema
+\section{Metodologia e Arquitetura do Compasso Cognitivo}
+\label{sec:metodologia}
+
+O desenvolvimento do \textbf{Compasso Cognitivo (v4.2 PRO)} adotou uma abordagem iterativa orientada a design centrado no usuário e princípios de Informática na Educação, articulando o modelo cíclico de Aprendizagem Autorregulada (\textit{Self-Regulated Learning} -- SRL) de \cite{zimmerman2002becoming} (fases de \textit{Previsão}, \textit{Desempenho} e \textit{Autorreflexão}) a protocolos de Intervenção Adaptativa no Momento Certo (\textit{Just-In-Time Adaptive Interventions} -- JITAI). A concepção ética do sistema partiu da inversão deliberada de arquiteturas de vigilância institucional em sala de aula: todos os sensores executam localmente na máquina do usuário, sob seu controle exclusivo, sem transmissão de vídeo ou registros comportamentais para servidores externos.
+
+\subsection{Arquitetura Multimodal na Borda}
+
+O sistema opera como um serviço desktop portátil multiplataforma (Windows via PyInstaller e macOS), servido localmente em \texttt{127.0.0.1:8765} sobre banco relacional SQLite, dispensando contas em nuvem ou assinaturas de API. A Figura~\ref{fig:arquitetura} ilustra o fluxo de dados entre as três camadas arquiteturais: entradas multimodais, motor de decisão local e camada de intervenção e autorreflexão.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_arquitetura_compasso.png}
+\caption{Arquitetura multimodal na borda do Compasso Cognitivo (v4.2 PRO): fusão local de visão computacional (511 pontos) e telemetria do sistema operacional (9 sinais) com motor SRL/JITAI e copiloto local opcional.}
+\label{fig:arquitetura}
+\end{figure}
+
+As camadas técnicas do sistema compreendem:
+
+\begin{enumerate}
+    \item \textbf{Camada de Visão Computacional Local (MediaPipe + WebGL):} Mapeia \textbf{511 pontos anatômicos} em tempo real a partir de webcams padrão de consumidor -- \textbf{478 pontos faciais} (468 da malha facial + 10 pontos das íris) e \textbf{33 articulações corporais}. A partir de 35 pontos geométricos de controle (23 índices faciais e 12 corporais), extraem-se \textbf{19 métricas numéricas por amostra} (presença, direção do olhar em cinco zonas após calibração individual de 5 alvos, coordenadas \texttt{gaze\_x/y}, orientação 3D da cabeça \texttt{yaw/pitch/roll}, piscadas entre 50~ms e 800~ms, alinhamento de ombros, quadris e inclinação do tronco) e \textbf{5 estados expressivos} baseados em razões geométricas faciais (FACS): \textit{Calmo/Focado}, \textit{Feliz}, \textit{Abatido}, \textit{Tenso/Frustrado} e \textit{Cansado/Sonolento}. Um modo \textit{Somente pontos} e o recurso \textit{Eco FPS adaptativo} asseguram privacidade visual (zero gravação de vídeo) e contenção de CPU.
+    \item \textbf{Camada de Telemetria do Sistema Operacional (1~Hz):} Por meio de chamadas nativas (\texttt{platform\_runtime.py}), coleta \textbf{9 sinais comportamentais agregados}: aplicativo ativo, título/identificador da janela, tempo ocioso (\texttt{idle}), contagem de teclas (sem \textit{keylogger} -- nenhum texto digitado é armazenado), cliques, rolagem (\textit{scroll}), contagem de movimentos, distância percorrida e coordenadas do ponteiro. Uma extensão opcional para navegadores (Chrome, Edge e Brave) permite bloqueio consentido de abas distrativas apenas durante blocos ativos.
+    \item \textbf{Motor de Decisão SRL/JITAI e IA Local Opcional:} O núcleo em Python e SQLite cruza os fluxos visuais e operacionais para acionar intervenções discretas sem depender de modelos generativos. Opcionalmente, o usuário pode conectar um modelo visual/textual local via Ollama (\texttt{gemma3:4b}) para síntese contextual offline, mantendo 100\% de soberania de dados.
+\end{enumerate}
+
+\subsection{Protocolos Científicos JITAI e Proteção de Contexto}
+
+Em vez de impor intervalos rígidos de 25 minutos, o motor local dispara cinco gatilhos fundamentados na literatura cognitiva e educacional, acompanhados de micro-práticas guiadas de 60 segundos (regra ocular 20-20-20, soltura postural e respiração 4-4-4):
+
+\begin{itemize}
+    \item \textbf{Alerta Anti-Celular:} Acionado quando há rosto visível, inatividade de entrada $\geq 7$~s e inclinação de cabeça (\texttt{head\_pitch} $> 21^\circ$) ou olhar direcionado para baixo (\texttt{gaze\_y} $> 0,85$ com \texttt{head\_pitch} $> 14^\circ$) por pelo menos 7 segundos, mitigando o resíduo atencional \cite{leroy2009why}.
+    \item \textbf{Fadiga Cognitiva:} Disparado em blocos contínuos $\geq 40$~min ou quando a postura permanece desalinhada em $\geq 65\%$ da janela recente, recomendando micropausas restauradoras fundamentadas em \cite{albulescu2022give}.
+    \item \textbf{Fragmentação Atencional:} Detectado ao atingir $\geq 18$ trocas de aplicativo em uma janela de 10 minutos \cite{mark2008cost,leroy2009why}.
+    \item \textbf{Travamento e Fuga:} Identificado na transição de um bloco de estudo ($\geq 2$~min) para uma distração sustentada ($\geq 90$~s), articulando carga cognitiva \cite{sweller1988cognitive} e autorregulação \cite{zimmerman2002becoming}.
+    \item \textbf{Recuperação Ativa (\textit{Recall}):} Sugerido no retorno ao estudo após pausas $\geq 5$~min, incentivando síntese sem consulta ao material \cite{roediger2006test,dunlosky2013improving}.
+\end{itemize}
+
+Para evitar falsos positivos invasivos, o sistema inclui \textbf{Smart Pause} (suspensão automática de alertas e liberação da webcam durante reuniões no Meet, Zoom, Teams, Webex ou OBS) e modo silencioso em aplicativos de lazer. Ademais, cada alerta exibe botões de calibração humana (\textit{``Acertamos? Sim / Não''}), retroalimentando o ajuste local do perfil do usuário.
